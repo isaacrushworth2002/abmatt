@@ -114,18 +114,18 @@ class _AutoFix:
         self.loudness = loudness
         self.fix_level = fix_level
         self.zero_level_func = None
-        self.pipe = None  # if set, output is sent to the pipe, must implement info warn and error.
+        self.pipe: MessageReceiver | None = None  # if set, output is sent to the pipe, must implement info warn and error.
         _AutoFix.__AUTO_FIXER = self
 
     @staticmethod
-    def quit():
+    def quit() -> None:
         """Messages are sent as they are raised, so there is nothing to stop"""
 
-    def enqueue(self, message):
+    def enqueue(self, message: Message) -> None:
         message.send(self.pipe)
 
     @staticmethod
-    def get(fixe_level=3, loudness=3):
+    def get(fixe_level: int = 3, loudness: int = 3) -> '_AutoFix':
         if _AutoFix.__AUTO_FIXER is None:
             _AutoFix.__AUTO_FIXER = _AutoFix(fixe_level, loudness)
         return _AutoFix.__AUTO_FIXER
