@@ -2,9 +2,10 @@
 import sys
 import traceback
 
-from colorama import init
+if sys.platform == 'win32':
+    from colorama import init
 
-init()
+    init()
 
 
 class bcolors:
