@@ -1,8 +1,6 @@
 """Debugging and fixing"""
 import sys
 import traceback
-from threading import Thread
-from time import sleep
 
 from colorama import init
 
@@ -113,33 +111,15 @@ class _AutoFix:
         self.loudness = loudness
         self.fix_level = fix_level
         self.zero_level_func = None
-        self.queue = []
-        self.is_running = False
         self.pipe = None  # if set, output is sent to the pipe, must implement info warn and error.
         _AutoFix.__AUTO_FIXER = self
 
     @staticmethod
     def quit():
-        a = _AutoFix.__AUTO_FIXER
-        if a is not None:
-            if a.is_running:
-                a.is_running = False
-                a.thread.join()
-                _AutoFix.__AUTO_FIXER = None
-
-    def run(self):
-        self.is_running = True
-        while len(self.queue):
-            if len(self.queue):
-                self.queue.pop(0).send(self.pipe)
-            sleep(0.01)
-        self.is_running = False
+        """Messages are sent as they are raised, so there is nothing to stop"""
 
     def enqueue(self, message):
-        self.queue.append(message)
-        if not self.is_running:
-            self.thread = Thread(target=self.run)
-            self.thread.start()
+        message.send(self.pipe)
 
     @staticmethod
     def get(fixe_level=3, loudness=3):
@@ -196,7 +176,6 @@ class _AutoFix:
             s = traceback.format_exception(exc_type, exc_value, exc_tb, 3)
         self.enqueue(self.Error(''.join(s)))
         if shutdown:
-            self.thread.join(5)
             sys.exit(-1)
 
     # def should_fix(self, bug):
