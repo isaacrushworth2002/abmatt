@@ -58,7 +58,7 @@ class Shader(Clipable):
         return colors
 
     # ------------------------------------ CLIPBOARD ----------------------------
-    def paste(self, item):
+    def paste(self, item: Shader) -> None:
         self.swap_table = deepcopy(item.swap_table)
         num_stages = len(item.stages)
         self.set_stage_count(num_stages)

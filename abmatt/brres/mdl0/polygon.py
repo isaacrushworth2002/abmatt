@@ -231,7 +231,7 @@ class Polygon(Clipable):
     def get_material(self) -> Material:
         return self.material
 
-    def set_material(self, material):
+    def set_material(self, material: Material) -> None:
         my_material = self.get_material()
         if material != my_material:
             my_material = self.parent.update_polygon_material(self, my_material, material)

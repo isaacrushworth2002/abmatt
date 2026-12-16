@@ -406,7 +406,7 @@ class Layer(Clipable):
             self.translation = (0.0, 0.0)
         return self.enable
 
-    def set_name(self, value):
+    def set_name(self, value: str) -> None:
         self.rename(value)
 
     SET_SETTING = (set_scale_str, set_rotation_str, set_translation_str, set_camera_ref_str,
@@ -419,7 +419,7 @@ class Layer(Clipable):
         return self.name + ': srt:{} {} {}'.format(self.scale, self.rotation, self.translation)
 
     # -------------------------------------- PASTE ---------------------------
-    def paste(self, item):
+    def paste(self, item: Layer) -> None:
         if self.name == 'Null':
             self.set_name(item.name)
         self.uwrap = item.uwrap

@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from abmatt.brres.mdl0.bone import Bone
     from abmatt.brres.mdl0.mdl0 import Mdl0
     from abmatt.converters.colors import ColorCollection
-    from abmatt.converters.influence import Influence
+    from abmatt.converters.influence import InfluenceCollection
     from abmatt.converters.points import PointCollection
 
 from copy import deepcopy
@@ -32,7 +32,7 @@ class Geometry:
     normals: PointCollection | None
     colors: ColorCollection | None
     triangles: Any
-    influences: Sequence[Influence] | None
+    influences: InfluenceCollection | None
     linked_bone: Bone | None
     priority: int
 
@@ -41,7 +41,7 @@ class Geometry:
     def __init__(self, name: str, material_name: str, vertices: PointCollection,
                  texcoords: list[PointCollection] | None = None, normals: PointCollection | None = None,
                  colors: ColorCollection | None = None, triangles: Any = None,
-                 influences: Sequence[Influence] | None = None, linked_bone: Bone | None = None) -> None:
+                 influences: InfluenceCollection | None = None, linked_bone: Bone | None = None) -> None:
         self.name = name
         self.index = 0
         self.encoder = None

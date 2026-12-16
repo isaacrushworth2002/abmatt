@@ -12,7 +12,7 @@ class MaterialLibrary(ClipableObserver):
     LIBRARY_PATH = None
 
     @staticmethod
-    def get():
+    def get() -> 'MaterialLibrary':
         if not MaterialLibrary.LIBRARY:
             MaterialLibrary.LIBRARY = MaterialLibrary(MaterialLibrary.LIBRARY_PATH)
         return MaterialLibrary.LIBRARY
