@@ -124,7 +124,7 @@ class ImgConverterI:
 class ImgConverter:
     INSTANCE = None  # singleton instance
 
-    def __init__(self, tmp_dir=None, converter=None):
+    def __init__(self, tmp_dir=None, converter=None) -> None:
         if not self.INSTANCE:
             if not converter:
                 converter = self.Wimgt(tmp_dir)

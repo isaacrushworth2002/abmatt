@@ -17,7 +17,7 @@ from abmatt.brres.tex0 import Tex0
 
 class UnpackBrres(Unpacker):
 
-    def __init__(self, node, binfile):
+    def __init__(self, node, binfile) -> None:
         self.chr0 = self.pat0 = self.srt0 = None
         self.uk_offsets = []
         super().__init__(node, binfile)
@@ -55,7 +55,7 @@ class UnpackBrres(Unpacker):
                         unused.pop(item.name, None)
         return [y for x in unused for y in anim_map[x]]
 
-    def post_unpacking(self, brres):
+    def post_unpacking(self, brres) -> None:
         for x in brres.textures:
             brres.texture_map[x.name] = x
         brres.unused_pat0 = self.post_unpack_anim(self.pat0, 'materials', 'pat0')
@@ -108,7 +108,7 @@ class UnpackBrres(Unpacker):
             r.append(klass(name, self.node, binfile))
         return r
 
-    def unpack_folder(self, folder_name):
+    def unpack_folder(self, folder_name: str) -> None:
         self.folder_name = folder_name
         if folder_name == "3DModels(NW4R)":
             self.node.models = self.unpack_subfiles(Mdl0, self.binfile)

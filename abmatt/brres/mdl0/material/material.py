@@ -124,7 +124,7 @@ class Material(Clipable):
     DEFAULT_COLOR = (200, 200, 200, 255)
     SHADERCOLOR_ERROR = "Invalid color '{}', Expected [constant]<i>:<r>,<g>,<b>,<a>"
 
-    def __init__(self, name, parent=None, binfile=None):
+    def __init__(self, name, parent=None, binfile=None) -> None:
         self.layers = []
         self.lightChannels = []
         self.shader = None  # to be hooked up
@@ -1110,7 +1110,7 @@ class Material(Clipable):
                                 self.layers == item.layers)
 
     # ---------------------------------PASTE------------------------------------------
-    def paste(self, item):
+    def paste(self, item: Material) -> None:
         self.paste_layers(item)
         self.shader.paste(item.shader)
         # animations
@@ -1127,7 +1127,7 @@ class Material(Clipable):
         self.paste_data(item)
         self.mark_modified()
 
-    def paste_data(self, item):
+    def paste_data(self, item: Material) -> None:
         self.xlu = item.xlu
         self.shaderStages = item.shaderStages
         self.indirectStages = item.indirectStages
@@ -1160,7 +1160,7 @@ class Material(Clipable):
         self.indirect_matrices = deepcopy(item.indirect_matrices)
         self.lightChannels = deepcopy(item.lightChannels)
 
-    def paste_layers(self, item):
+    def paste_layers(self, item: Material) -> None:
         my_layers = self.layers
         item_layers = item.layers
         num_layers = len(item_layers)

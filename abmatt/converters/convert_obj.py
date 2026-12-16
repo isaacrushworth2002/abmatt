@@ -1,7 +1,11 @@
+from __future__ import annotations
+
 import math
 import os
 import sys
 import time
+
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -13,6 +17,9 @@ from abmatt.converters.material import Material
 from abmatt.converters.obj import Obj, ObjGeometry, ObjMaterial
 from abmatt.converters.colors import ColorCollection
 from abmatt.converters.points import PointCollection
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0 import Mdl0
 
 
 class ObjConverter(Converter):
@@ -35,7 +42,7 @@ class ObjConverter(Converter):
                     self.geometries.append(geo)
         return material_geometry_map
 
-    def load_model(self, model_name=None):
+    def load_model(self, model_name=None) -> Mdl0:
         mdl = self._start_loading(model_name)
         bone = mdl.add_bone(mdl.name)
         self.obj = obj = Obj(self.mdl_file)

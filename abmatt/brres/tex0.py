@@ -36,7 +36,7 @@ class Tex0(SubFile):
         super(Tex0, self).__init__(name, parent, binfile)
 
     @classmethod
-    def get_converter(cls):
+    def get_converter(cls) -> Any:
         """The configured image converter, else the shared ImgConverter"""
         if cls.converter is None:
             from abmatt.image_converter import ImgConverter
