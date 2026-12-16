@@ -1,4 +1,10 @@
 """CHR0 Subfile"""
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.lib.node import Node
+
 from copy import copy
 
 from abmatt.brres.key_frame_list import KeyFrameList
@@ -10,6 +16,11 @@ from abmatt.brres.subfile import SubFile, set_anim_str, get_anim_str
 
 class Chr0(SubFile):
     """ Chr0 class representation """
+    animations: list[Chr0.BoneAnimation]
+    framecount: int
+    loop: bool
+    data: bytes
+
 
     MAGIC = "CHR0"
     EXT = 'chr0'
@@ -27,6 +38,8 @@ class Chr0(SubFile):
         self.scaling_rule = 0
 
     class BoneAnimation(Node):
+        offset: int
+
         def __init__(self, name, parent, binfile=None, framecount=1, loop=True):
             self.framecount = framecount
             self.loop = loop

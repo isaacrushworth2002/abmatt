@@ -1,3 +1,13 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0.material.layer import Layer
+    from abmatt.brres.mdl0.material.light import LightChannel
+    from abmatt.brres.mdl0.shader import Shader
+    from abmatt.brres.srt0.srt0_animation import SRTMatAnim
+
 #!/usr/bin/Python
 # ---------------------------------------------------------------------
 #   Robert Nelson
@@ -71,6 +81,18 @@ CULL_ALL = 3
 
 
 class Material(Clipable):
+    index: int
+    layers: list[Layer]
+    lightChannels: list[LightChannel]
+    shader: Shader
+    srt0: SRTMatAnim | None
+    shaderStages: int
+    lightset: int
+    fogset: int
+    xlu: bool
+    colors: list[Sequence[float]]
+    constant_colors: list[Sequence[float]]
+
     # -----------------------------------------------------------------------
     #   CONSTANTS
     # -----------------------------------------------------------------------
@@ -227,13 +249,13 @@ class Material(Clipable):
     def get_xlu(self):
         return self.xlu
 
-    def get_ref0(self):
+    def get_ref0(self) -> int:
         return self.ref0
 
     def get_ref1(self):
         return self.ref1
 
-    def get_comp0(self):
+    def get_comp0(self) -> str:
         return self.COMP_STRINGS[self.comp0]
 
     def get_comp1(self):
@@ -248,7 +270,7 @@ class Material(Clipable):
     def get_blend(self):
         return self.blend_enabled
 
-    def get_blend_src(self):
+    def get_blend_src(self) -> str:
         return self.BLFACTOR_STRINGS[self.blend_source]
 
     def get_blend_logic(self):
@@ -257,7 +279,7 @@ class Material(Clipable):
     def get_blend_logic_enabled(self):
         return self.blend_logic_enabled
 
-    def get_blend_dest(self):
+    def get_blend_dest(self) -> str:
         return self.BLFACTOR_STRINGS[self.blend_dest]
 
     def get_constant_alpha(self):
@@ -265,7 +287,7 @@ class Material(Clipable):
             return -1
         return self.constant_alpha
 
-    def get_cull_mode(self):
+    def get_cull_mode(self) -> str:
         return self.CULL_STRINGS[self.cullmode]
 
     def getShader(self):
@@ -300,10 +322,10 @@ class Material(Clipable):
     def get_matrix_mode(self):
         return self.MATRIXMODE[self.textureMatrixMode]
 
-    def get_enable_depth_test(self):
+    def get_enable_depth_test(self) -> bool:
         return self.depth_test
 
-    def get_enable_depth_update(self):
+    def get_enable_depth_update(self) -> bool:
         return self.depth_update
 
     def get_depth_function(self):
@@ -338,10 +360,10 @@ class Material(Clipable):
     def isIndMatrixEnabled(self, id=0):
         return self.indirect_matrices[id].enabled
 
-    def getIndMatrixScale(self, id=0):
+    def getIndMatrixScale(self, id: int = 0) -> int:
         return self.indirect_matrices[id].scale
 
-    def getIndMatrix(self, id=0):
+    def getIndMatrix(self, id: int = 0) -> Sequence[Sequence[float]]:
         return self.indirect_matrices[id].matrix
 
     def get_ind_matrix_str(self, id=0):
@@ -895,7 +917,7 @@ class Material(Clipable):
         else:
             self.disable_blend()
 
-    def is_blend_enabled(self):
+    def is_blend_enabled(self) -> bool:
         return self.blend_enabled
 
     # ----------------------------INFO ------------------------------------------
@@ -955,7 +977,7 @@ class Material(Clipable):
         self.mark_modified()
         return len(self.layers)
 
-    def remove_layer(self, name):
+    def remove_layer(self, name: str) -> None:
         """ Removes layer from material by name """
         for i, x in enumerate(self.layers):
             if x.name == name:
@@ -988,7 +1010,7 @@ class Material(Clipable):
         if self.srt0:
             self.srt0.mark_unmodified()
 
-    def rename_layer(self, layer, name):
+    def rename_layer(self, layer: Layer, name: str) -> None:
         if self.srt0:
             self.srt0.update_layer_name_i(layer.layer_index, name)
         if self.parent:

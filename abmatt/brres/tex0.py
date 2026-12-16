@@ -1,4 +1,7 @@
 """Tex0 subfile"""
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+
 from math import log
 
 from abmatt.autofix import Bug, AutoFix
@@ -10,6 +13,13 @@ from abmatt.brres.subfile import SubFile
 
 class Tex0(SubFile):
     """ Tex0 Class """
+    width: int
+    height: int
+    format: int
+    num_images: int
+    num_mips: int
+    data: bytes
+
     MAGIC = 'TEX0'
     EXT = 'tex0'
     VERSION_SECTIONCOUNT = {1: 1, 2: 2, 3: 1}
@@ -112,7 +122,7 @@ class Tex0(SubFile):
             return True
         return False
 
-    def paste(self, item):
+    def paste(self, item: Tex0) -> None:
         self.width = item.width
         self.height = item.height
         self.format = item.format

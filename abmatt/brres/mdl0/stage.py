@@ -1,3 +1,6 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+
 # Constants
 from abmatt.autofix import AutoFix
 from abmatt.brres.lib.matching import validBool, validInt, indexListItem, validFloat
@@ -177,6 +180,33 @@ WRAP = ("nowrap", "wrap256", "wrap128", "wrap64", "wrap16", "wrap0")
 
 class Stage(Clipable):
     """ Single shader stage """
+    ind_matrix: int
+    ind_stage: int
+    ind_format: int
+    ind_bias: int
+    map_id: int
+    raster_color: int
+    constant: int
+    constant_a: int
+    sel_a: int
+    sel_b: int
+    sel_c: int
+    sel_d: int
+    oper: int
+    bias: int
+    scale: int
+    dest: int
+    sel_a_a: int
+    sel_b_a: int
+    sel_c_a: int
+    sel_d_a: int
+    oper_a: int
+    bias_a: int
+    scale_a: int
+    dest_a: int
+    clamp: bool
+    clamp_a: bool
+
     REMOVE_UNUSED_LAYERS = False
 
     SETTINGS = ("enabled", "mapid", "coordinateid",

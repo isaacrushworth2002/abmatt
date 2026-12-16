@@ -1,10 +1,13 @@
 """Debugging and fixing"""
 import sys
 import traceback
+from collections.abc import Callable
+from typing import Any, Optional
 
-from colorama import init
+if sys.platform == 'win32':
+    from colorama import init
 
-init()
+    init()
 
 
 class bcolors:
@@ -27,7 +30,7 @@ class Bug:
     # Suggest 4
     # Prompt 5
     # notify levels, 0 silent, 1 quiet, 2 mid, 3 loud, 4 max, 5 debug
-    def __init__(self, bug_level, notify_level, description, fix_des=None):
+    def __init__(self, bug_level: int, notify_level: int, description: str, fix_des: str | None = None) -> None:
         self.bug_level = bug_level
         self.notify_level = notify_level  # lower numbers mean notify when quiet
         self.description = description
@@ -35,7 +38,7 @@ class Bug:
         self.is_resolved = False
         AutoFix.notify(self)
 
-    def resolve(self):
+    def resolve(self) -> None:
         self.is_resolved = True
         AutoFix.info(f'(FIXED): {self.fix_des}', self.notify_level)
 
@@ -43,28 +46,28 @@ class Bug:
 class AutoFixAbort(BaseException):
     """Raised by prompt"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super(AutoFixAbort, self).__init__('Operation aborted')
 
 
 class MessageReceiver:
     """Interface to receive messages"""
 
-    def info(self, message):
+    def info(self, message: str) -> None:
         raise NotImplementedError()
 
-    def warn(self, message):
+    def warn(self, message: str) -> None:
         raise NotImplementedError()
 
-    def error(self, message):
+    def error(self, message: str) -> None:
         raise NotImplementedError()
 
 
 class Message:
-    def __init__(self, message):
+    def __init__(self, message: str) -> None:
         self.message = message
 
-    def send(self, pipe):
+    def send(self, pipe: MessageReceiver | None) -> None:
         raise NotImplementedError()
 
 
@@ -77,7 +80,7 @@ class _AutoFix:
     # Suggest 4
     # Prompt 5
     FIX_PROMPT = 5
-    __AUTO_FIXER = None
+    __AUTO_FIXER: Optional['_AutoFix'] = None  # noqa
 
     # Loudness levels, 0 silent, 1 quiet, 2 mid, 3 loud, 4 max, 5 debug
     LOUD_LEVELS = ('SILENT', 'QUIET', 'MID', 'LOUD', 'MAX', 'DEBUG')
@@ -86,51 +89,51 @@ class _AutoFix:
     RESULTS = ('NONE', 'ERROR', 'WARN', 'CHECK', 'SUCCESS')
 
     class Info(Message):
-        def send(self, pipe):
+        def send(self, pipe: MessageReceiver | None) -> None:
             message = self.message
             print(message)
             if pipe:
                 pipe.info(message)
 
     class Warn(Message):
-        def send(self, pipe):
+        def send(self, pipe: MessageReceiver | None) -> None:
             message = self.message
             print(f'{bcolors.FAIL}WARN: {message}{bcolors.ENDC}')
             if pipe:
                 pipe.warn(message)
 
     class Error(Message):
-        def send(self, pipe):
+        def send(self, pipe: MessageReceiver | None) -> None:
             message = self.message
             print(f'{bcolors.FAIL}ERROR: {message}{bcolors.ENDC}')
             if pipe:
                 pipe.error(message)
 
-    def __init__(self, fix_level=3, loudness=3):
+    def __init__(self, fix_level: int = 3, loudness: int = 3) -> None:
         if self.__AUTO_FIXER: raise RuntimeError('Autofixer already initialized')
         self.loudness = loudness
         self.fix_level = fix_level
-        self.zero_level_func = None
-        self.pipe = None  # if set, output is sent to the pipe, must implement info warn and error.
+        self.zero_level_func: Callable[[], Any] | None = None
+        self.pipe: MessageReceiver | None = None  # if set, output is sent to the pipe, must implement info warn and error.
         _AutoFix.__AUTO_FIXER = self
 
     @staticmethod
-    def quit():
+    def quit() -> None:
         """Messages are sent as they are raised, so there is nothing to stop"""
 
-    def enqueue(self, message):
+    def enqueue(self, message: Message) -> None:
         message.send(self.pipe)
 
     @staticmethod
-    def get(fixe_level=3, loudness=3):
+    def get(fixe_level: int = 3, loudness: int = 3) -> '_AutoFix':
         if _AutoFix.__AUTO_FIXER is None:
             _AutoFix.__AUTO_FIXER = _AutoFix(fixe_level, loudness)
         return _AutoFix.__AUTO_FIXER
 
-    def set_pipe(self, obj):
+    def set_pipe(self, obj: MessageReceiver | None) -> None:
         self.pipe = obj
 
-    def set_fix_level(self, fix_level, zero_level_func=None):
+    def set_fix_level(self, fix_level: int | str | None, zero_level_func: Callable[[], Any] | None = None) -> None:
         if zero_level_func:
             self.zero_level_func = zero_level_func
         if type(fix_level) is int:
@@ -139,7 +142,7 @@ class _AutoFix:
             try:
                 self.fix_level = int(fix_level)
             except ValueError:
-                fix_level = fix_level.upper()
+                fix_level = str(fix_level).upper()
                 if fix_level == 'ALL':
                     self.fix_level = 4
                 elif fix_level in self.FIX_LEVELS:
@@ -147,26 +150,26 @@ class _AutoFix:
         if self.fix_level == 0 and self.zero_level_func:
             self.zero_level_func()
 
-    def can_prompt(self):
+    def can_prompt(self) -> bool:
         return self.fix_level == self.FIX_PROMPT
 
-    def log(self, message):
+    def log(self, message: object) -> None:
         if self.loudness >= 5:
             self.enqueue(self.Info(str(message)))
 
-    def info(self, message, loudness=3):
+    def info(self, message: object, loudness: int = 3) -> None:
         if self.loudness >= loudness:
             self.enqueue(self.Info(str(message)))
 
-    def warn(self, message, loudness=2):
+    def warn(self, message: object, loudness: int = 2) -> None:
         if self.loudness >= loudness:
             self.enqueue(self.Warn(str(message)))
 
-    def error(self, message, loudness=1):
+    def error(self, message: object, loudness: int = 1) -> None:
         if self.loudness >= loudness:
             self.enqueue(self.Error(str(message)))
 
-    def exception(self, exception=None, shutdown=False):
+    def exception(self, exception: object = None, shutdown: bool = False) -> None:
         exc_type, exc_value, exc_tb = sys.exc_info()
         if self.loudness >= 5:  # Debug level
             s = traceback.format_exception(exc_type, exc_value, exc_tb)
@@ -193,7 +196,7 @@ class _AutoFix:
     #     return False
 
     @staticmethod
-    def prompt(description, proposed_fix=None):
+    def prompt(description: str, proposed_fix: str | None = None) -> int:
         while True:
             fix = ',' + proposed_fix if proposed_fix else ''
             result = input('Fix: ' + description + fix + '? (y/n)').lower()[:1]
@@ -206,7 +209,7 @@ class _AutoFix:
             else:
                 print('Invalid response, expects yes, no, or abort.')
 
-    def display_result(self, bug, result_level=4, result_message=None):
+    def display_result(self, bug: Bug, result_level: int = 4, result_message: str | None = None) -> None:
         if self.loudness >= bug.notify_level:
             if result_message:
                 result_message = '(' + self.RESULTS[result_level] + ') ' + result_message
@@ -214,12 +217,12 @@ class _AutoFix:
                 result_message = '(' + self.RESULTS[result_level] + ') ' + (bug.fix_des or bug.description)
             self.info(result_message, 0)
 
-    def notify(self, bug):
+    def notify(self, bug: Bug) -> None:
         """Notifies of a bug check"""
         if self.loudness >= bug.notify_level:
             self.info(bug.description, 0)
 
-    def get_level(self, level_str):
+    def get_level(self, level_str: str) -> int:
         """Expects level to be a string, as a number or one of the Error levels"""
         try:
             level = int(level_str)
@@ -232,7 +235,7 @@ class _AutoFix:
                 return 4
             return self.LOUD_LEVELS.index(level_str)
 
-    def set_loudness(self, level_str):
+    def set_loudness(self, level_str: str) -> None:
         self.loudness = self.get_level(level_str)
 
 

@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 import os
+import re
 
 import setuptools
 from setuptools import setup
-from abmatt import __version__
+
+# read, not imported, so building does not need the package's own dependencies
+with open(os.path.join('abmatt', '__init__.py')) as file:
+    __version__ = re.search(r"__version__ = '([^']+)'", file.read()).group(1)
 
 # reading long description from file
 with open('README.md') as file:
@@ -12,15 +16,24 @@ with open('README.md') as file:
 
 REQUIREMENTS = [
     'fuzzywuzzy',
-    'python-Levenshtein',
     'numpy',
     'pillow',
-    'colorama',
-    'PyQt5',
-    'lxml',
-    'pyqtgraph',
-    'PyOpenGL'
+    'colorama; sys_platform == "win32"',
 ]
+
+EXTRAS = {
+    # fuzzywuzzy falls back to difflib without it, which scores some pairs slightly differently
+    'speed': ['python-Levenshtein'],
+    # COLLADA (.dae) import
+    'dae': ['lxml'],
+    'gui': [
+        'PyQt5',
+        'pyqtgraph',
+        'PyOpenGL',
+        'lxml',
+    ],
+    'dev': ['pytest', 'mypy', 'ruff'],
+}
 
 # some more details
 CLASSIFIERS = [
@@ -58,5 +71,7 @@ setup(name='abmatt',
       data_files=[(data_dir, data_files)],
       classifiers=CLASSIFIERS,
       install_requires=REQUIREMENTS,
+      extras_require=EXTRAS,
+      package_data={'abmatt': ['py.typed']},
       keywords='Mario Kart Wii Brres Material Model'
       )

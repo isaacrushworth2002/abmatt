@@ -1,3 +1,10 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.key_frame_list import KeyFrameList
+
 import string
 from copy import deepcopy, copy
 
@@ -9,6 +16,8 @@ from abmatt.brres.lib.node import Clipable
 
 class SRTTexAnim(Clipable):
     """ A single texture animation entry in srt0 under material """
+    animations: dict[str, KeyFrameList]
+
     SETTINGS = ('xscale', 'yscale', 'rot', 'xtranslation', 'ytranslation')
 
     def __init__(self, name, framecount, parent, binfile=None):
@@ -99,6 +108,11 @@ class SRTTexAnim(Clipable):
 
 class SRTMatAnim(Clipable):
     """ An entry in the SRT, supports multiple tex refs """
+    tex_animations: list[SRTTexAnim]
+    texEnabled: list[bool]
+    framecount: int
+    loop: bool
+
 
     SETTINGS = ('framecount', 'loop', 'layerenable')
     REMOVE_UNKNOWN_REFS = True

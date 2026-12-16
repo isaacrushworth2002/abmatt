@@ -1,3 +1,8 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+import numpy.typing as npt
+
 from struct import pack
 
 import numpy as np
@@ -6,8 +11,12 @@ from abmatt.converters.points import consolidate_data
 
 
 class ColorCollection:
+    rgba_colors: npt.NDArray[Any]
+    face_indices: npt.NDArray[Any]
+    encode_format: int | None
 
-    def __init__(self, rgba_colors, face_indices, encode_format=None, normalize=False):
+
+    def __init__(self, rgba_colors: npt.ArrayLike, face_indices: npt.ArrayLike, encode_format: int | None = None, normalize: bool = False) -> None:
         """
         :param rgba_colors: [[r,g,b,a], ...] between 0-1 denormalized, normalizes to 0-255
         :param face_indices: ndarray, list of indexes for each triangle [[tri_index0, tri_index1, tri_index2], ...]
@@ -36,10 +45,12 @@ class ColorCollection:
     def __len__(self):
         return len(self.rgba_colors)
 
-    def get_encode_format(self):
-        """Default encode format, RGB8 or RGBA8"""
-        if (self.rgba_colors[:, 3] == 255).all():
-            return 1
+    def get_encode_format(self) -> int:
+        """Default encode format: always RGBA8.
+
+        RGB8 groups (picked before when every alpha was 255) are read at the wrong stride by Wii Sports Resort and
+        render as noise, and RGBA8 loses nothing, so it is never swapped for RGB8. Pass encode_format to choose another.
+        """
         return 5
 
     def get_encoded_color(self):

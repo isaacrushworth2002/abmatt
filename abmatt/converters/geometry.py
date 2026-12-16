@@ -1,3 +1,14 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0.bone import Bone
+    from abmatt.brres.mdl0.mdl0 import Mdl0
+    from abmatt.converters.colors import ColorCollection
+    from abmatt.converters.influence import Influence
+    from abmatt.converters.points import PointCollection
+
 from copy import deepcopy
 from struct import pack
 
@@ -14,10 +25,23 @@ from abmatt.converters.triangle import TriangleSet, encode_triangles, encode_tri
 
 
 class Geometry:
+    name: str
+    material_name: str
+    vertices: PointCollection
+    texcoords: list[PointCollection]
+    normals: PointCollection | None
+    colors: ColorCollection | None
+    triangles: Any
+    influences: Sequence[Influence] | None
+    linked_bone: Bone | None
+    priority: int
+
     ENABLE_VERTEX_COLORS = True
 
-    def __init__(self, name, material_name, vertices, texcoords=None, normals=None, colors=None, triangles=None,
-                 influences=None, linked_bone=None):
+    def __init__(self, name: str, material_name: str, vertices: PointCollection,
+                 texcoords: list[PointCollection] | None = None, normals: PointCollection | None = None,
+                 colors: ColorCollection | None = None, triangles: Any = None,
+                 influences: Sequence[Influence] | None = None, linked_bone: Bone | None = None) -> None:
         self.name = name
         self.index = 0
         self.encoder = None
@@ -134,9 +158,10 @@ class Geometry:
         self.encoded = polygon
         return polygon
 
-    def encode(self, mdl, visible_bone=None, encoder=None,
-               use_default_colors_if_none_found=True,
-               priority=None, has_uv_mtx=None, vertex_colors=None):
+    def encode(self, mdl: Mdl0, visible_bone: Bone | None = None, encoder: Any = None,
+               use_default_colors_if_none_found: bool = True,
+               priority: int | None = None, has_uv_mtx: Sequence[bool] | None = None,
+               vertex_colors: bool | None = None) -> Polygon:
         """vertex_colors: enable vertex color in the material's light channel, default ENABLE_VERTEX_COLORS"""
         if priority is not None:
             self.priority = priority
