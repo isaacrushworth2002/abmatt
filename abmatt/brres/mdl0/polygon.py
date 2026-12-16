@@ -1,4 +1,14 @@
 """Objects (Polygons)"""
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0.bone import Bone
+    from abmatt.brres.mdl0.material.material import Material
+    from abmatt.brres.mdl0.vertex import Vertex
+    from abmatt.converters.geometry import Geometry
+
 from copy import deepcopy
 
 from abmatt.autofix import AutoFix, Bug
@@ -12,6 +22,15 @@ INDEX_FORMAT_SHORT = 3
 
 
 class Polygon(Clipable):
+    material: Material
+    visible_bone: Bone | None
+    linked_bone: Bone | None
+    priority: int
+    uv_mtx_indices: list[int]
+    bone_table: Sequence[int] | None
+    decoded: Geometry | None
+    vertices: Vertex
+
     @property
     def SETTINGS(self):
         raise NotImplementedError()
@@ -129,13 +148,13 @@ class Polygon(Clipable):
         self.normal_index3 = self.normal_e = 0
         self.color0_e = self.color1_e = 1
 
-    def get_decoded(self):
+    def get_decoded(self) -> Geometry:
         if self.decoded is None:
             self.decoded = decoder.decode_polygon(self)
         return self.decoded
 
     # These indices correspond to the triangle column index, not the group index!
-    def get_weight_index(self):
+    def get_weight_index(self) -> int:
         return self.weight_index
 
     def get_uv_matrix_index(self, uv_set_i):
@@ -172,7 +191,7 @@ class Polygon(Clipable):
         self.bone_table = table
         self.linked_bone = None
 
-    def get_vertex_group(self):
+    def get_vertex_group(self) -> Vertex:
         return self.vertices
 
     def get_normal_group(self):
@@ -209,7 +228,7 @@ class Polygon(Clipable):
     def get_draw_priority(self):
         return self.priority
 
-    def get_material(self):
+    def get_material(self) -> Material:
         return self.material
 
     def set_material(self, material):

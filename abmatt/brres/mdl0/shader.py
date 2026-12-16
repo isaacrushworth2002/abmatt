@@ -1,3 +1,10 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0.stage import Stage
+
 # ------------------------------------------------------------------------
 #   Shader Class
 # ------------------------------------------------------------------------
@@ -11,6 +18,10 @@ from abmatt.brres.mdl0.wiigraphics.bp import BPCommand
 
 
 class Shader(Clipable):
+    stages: list[Stage]
+    ind_tex_maps: list[int]
+    ind_tex_coords: list[int]
+
     SWAP_TABLE = (BPCommand(0xF6, 0x4), BPCommand(0xF7, 0xE), BPCommand(0xF8, 0x0),
                   BPCommand(0xF9, 0xC), BPCommand(0xFA, 0x5), BPCommand(0xFB, 0xD),
                   BPCommand(0xFC, 0xA), BPCommand(0xFD, 0xE))

@@ -174,7 +174,7 @@ class Matching:
     REGEX_DISABLED = 0
 
     direct_group_function: Callable[[str, Iterable[Any], list[Any]], list[Any]]
-    regex_group_function: Callable[[str, Iterable[Any], list[Any]], None]
+    regex_group_function: Callable[[str, Iterable[Any], list[Any]], list[Any]]
 
     def __init__(self, case_sensitive: bool = True, partial_matching: int = 2, regex_enable: int = 2) -> None:
         self.case_sensitive = case_sensitive
@@ -259,7 +259,7 @@ class Matching:
         return results
 
     @staticmethod
-    def regex_group_full_insensitive(name: str, group: Iterable[Any], results: list[Any]) -> None:
+    def regex_group_full_insensitive(name: str, group: Iterable[Any], results: list[Any]) -> list[Any]:
         try:
             regex = re.compile(name, re.IGNORECASE)
             for x in group:
@@ -270,7 +270,7 @@ class Matching:
         return results
 
     @staticmethod
-    def regex_group_full_sensitive(name: str, group: Iterable[Any], results: list[Any]) -> None:
+    def regex_group_full_sensitive(name: str, group: Iterable[Any], results: list[Any]) -> list[Any]:
         try:
             regex = re.compile(name)
             for x in group:
@@ -281,7 +281,7 @@ class Matching:
         return results
 
     @staticmethod
-    def regex_group_partial_insensitive(name: str, group: Iterable[Any], results: list[Any]) -> None:
+    def regex_group_partial_insensitive(name: str, group: Iterable[Any], results: list[Any]) -> list[Any]:
         try:
             regex = re.compile(name, re.IGNORECASE)
             for x in group:
@@ -292,7 +292,7 @@ class Matching:
         return results
 
     @staticmethod
-    def regex_group_partial_sensitive(name: str, group: Iterable[Any], results: list[Any]) -> None:
+    def regex_group_partial_sensitive(name: str, group: Iterable[Any], results: list[Any]) -> list[Any]:
         try:
             regex = re.compile(name)
             for x in group:

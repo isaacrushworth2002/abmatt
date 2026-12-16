@@ -1,7 +1,18 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
 from abmatt.brres.lib.node import Node
 
 
 class Clr0Animation(Node):
+    framecount: int
+    loop: bool
+    flags: list[bool]
+    is_constant: list[bool]
+    entry_masks: list[list[bool]]
+    entries: list[Any]
+
 
     def __init__(self, name, parent):
         self.name = name

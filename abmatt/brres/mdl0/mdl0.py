@@ -155,8 +155,8 @@ class Mdl0(SubFile):
         minimum = [math.inf] * 3
         maximum = [-math.inf] * 3
         for vertex in self.vertices:
-            vert_min = vertex.minimum  # type: ignore[attr-defined]
-            vert_max = vertex.maximum  # type: ignore[attr-defined]
+            vert_min = vertex.minimum
+            vert_max = vertex.maximum
             for i in range(3):
                 if vert_min[i] < minimum[i]:
                     minimum[i] = vert_min[i]
@@ -403,7 +403,7 @@ class Mdl0(SubFile):
 
     def get_material_by_id(self, id: int) -> Material | None:
         for x in self.materials:
-            if x.index == id:  # type: ignore[attr-defined]
+            if x.index == id:
                 return x
         return None
 

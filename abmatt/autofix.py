@@ -1,6 +1,8 @@
 """Debugging and fixing"""
 import sys
 import traceback
+from collections.abc import Callable
+from typing import Any, Optional
 
 if sys.platform == 'win32':
     from colorama import init
@@ -107,13 +109,11 @@ class _AutoFix:
             if pipe:
                 pipe.error(message)
 
-    thread: Thread
-
     def __init__(self, fix_level: int = 3, loudness: int = 3) -> None:
         if self.__AUTO_FIXER: raise RuntimeError('Autofixer already initialized')
         self.loudness = loudness
         self.fix_level = fix_level
-        self.zero_level_func = None
+        self.zero_level_func: Callable[[], Any] | None = None
         self.pipe: MessageReceiver | None = None  # if set, output is sent to the pipe, must implement info warn and error.
         _AutoFix.__AUTO_FIXER = self
 

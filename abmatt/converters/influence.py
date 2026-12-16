@@ -1,3 +1,10 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.mdl0.bone import Bone
+
 import numpy as np
 
 from abmatt.converters.matrix import apply_matrix_single, apply_matrix
@@ -35,6 +42,8 @@ class Influence:
     are combined using their corresponding weights to get a transformation matrix,
     which is applied to the vertices.
     """
+    bone_weights: dict[str, Weight]
+
 
     def __init__(self, bone_weights=None, influence_id=None, matrix=None):
         self.bone_weights = {} if bone_weights is None else bone_weights
@@ -144,6 +153,9 @@ class Influence:
 
 class Weight:
     """A single bone and weight pair"""
+    bone: Bone
+    weight: float
+
 
     def __init__(self, bone, weight):
         self.bone = bone

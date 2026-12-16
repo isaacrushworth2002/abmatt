@@ -1,3 +1,7 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
 from copy import copy, deepcopy
 
 import numpy as np
@@ -7,6 +11,23 @@ from abmatt.brres.lib.node import Node
 
 class Bone(Node):
     """ Bone class """
+    no_transform: bool
+    fixed_translation: bool
+    fixed_rotation: bool
+    fixed_scale: bool
+    visible: bool
+    has_geometry: bool
+    index: int
+    scale: Sequence[float]
+    rotation: Sequence[float]
+    translation: Sequence[float]
+    transform_matrix: list[list[float]]
+    inverse_matrix: list[list[float]]
+    b_parent: Bone | None
+    child: Bone | None
+    next: Bone | None
+    prev: Bone | None
+
     identity_matrix = ((1, 0, 0, 0),
                        (0, 1, 0, 0),
                        (0, 0, 1, 0))
@@ -76,27 +97,27 @@ class Bone(Node):
                and self.has_geometry == other.has_geometry and self.has_billboard_parent == other.has_billboard_parent
         return result
 
-    def get_bone_parent(self):
+    def get_bone_parent(self) -> Bone | None:
         return self.b_parent
 
-    def get_transform_matrix(self):
+    def get_transform_matrix(self) -> list[list[float]]:
         matrix = [[y for y in x] for x in self.transform_matrix]
         matrix.append([0,0,0,1])
         return matrix
 
-    def get_inv_transform_matrix(self):
+    def get_inv_transform_matrix(self) -> list[list[float]]:
         matrix = [[y for y in x] for x in self.inverse_matrix]
         matrix.append([0, 0, 0, 1])
         return matrix
 
-    def set_translation(self, trans):
+    def set_translation(self, trans: Sequence[float]) -> None:
         self.translation = trans
         self.fixed_translation = self.no_transform = False
         for i in range(3):
             self.transform_matrix[i][2] = trans[i]
             self.inverse_matrix[i][2] = trans[i] * -1
 
-    def get_children(self):
+    def get_children(self) -> list[Bone] | None:
         if not self.child:
             return None
         children = []

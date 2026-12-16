@@ -1,4 +1,11 @@
 """ Layer class """
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.tex0 import Tex0
+
 from copy import copy
 
 from abmatt.autofix import Bug, AutoFix
@@ -7,6 +14,14 @@ from abmatt.brres.lib.node import Clipable
 
 
 class Layer(Clipable):
+    enable: bool
+    scale: list[float]
+    rotation: float
+    translation: list[float]
+    coordinates: int
+    scn0_camera_ref: int
+    scn0_light_ref: int
+
     # ----------------------------------------------------------------------------
     #   Constants
     # ----------------------------------------------------------------------------
@@ -90,7 +105,7 @@ class Layer(Clipable):
     # ----------------------------------------------------------------------------------
     #   GETTERS
     # ----------------------------------------------------------------------------------
-    def get_tex0(self, texture_map=None):
+    def get_tex0(self, texture_map: Mapping[str, Tex0] | None = None) -> Tex0 | None:
         if self.tex0_ref:
             return self.tex0_ref
         if texture_map is None:
@@ -121,13 +136,13 @@ class Layer(Clipable):
     def get_scn0_camera_ref(self):
         return self.scn0_camera_ref
 
-    def get_map_mode(self):
+    def get_map_mode(self) -> str:
         return self.MAPMODE[self.map_mode]
 
-    def get_u_wrap(self):
+    def get_u_wrap(self) -> str:
         return self.WRAP[self.uwrap]
 
-    def get_v_wrap(self):
+    def get_v_wrap(self) -> str:
         return self.WRAP[self.vwrap]
 
     def get_minfilter(self):

@@ -1,3 +1,6 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+
 from copy import deepcopy
 
 from abmatt.brres.lib.matching import validFloat, splitKeyVal
@@ -7,9 +10,15 @@ class KeyFrameList:
     """ Representing an animation list
         Always has 1 entry at index 0
     """
+    entries: list[KeyFrameList.KeyFrame]
+
 
     class KeyFrame:
         """ A single animation entry """
+        index: float
+        value: float
+        delta: float
+
 
         def __init__(self, value, index=0, delta=0):
             self.index = float(index)  # frame index

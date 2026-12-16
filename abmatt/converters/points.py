@@ -1,3 +1,8 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+import numpy.typing as npt
+
 import math
 
 import numpy as np
@@ -7,8 +12,11 @@ from abmatt.converters.matrix import combine_matrices, apply_matrix
 
 
 class PointCollection:
+    points: npt.NDArray[Any]
+    face_indices: npt.NDArray[Any]
 
-    def __init__(self, points, face_indices, minimum=None, maximum=None):
+
+    def __init__(self, points: npt.ArrayLike, face_indices: npt.ArrayLike, minimum: Any = None, maximum: Any = None) -> None:
         """
         :param points: 2-d numpy array of points
         :param face_indices: ndarray of triangle indices, indexing points

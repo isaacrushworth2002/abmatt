@@ -1,3 +1,8 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+import numpy.typing as npt
+
 from copy import deepcopy
 
 from abmatt.autofix import AutoFix
@@ -14,6 +19,16 @@ FMT_STR = 'BbHhf'
 
 
 class Point(Node):
+    data: Sequence[tuple[float, ...]]
+    divisor: int
+    format: int
+    comp_count: int
+    stride: int
+    count: int
+    minimum: Sequence[float]
+    maximum: Sequence[float]
+    decoded: npt.NDArray[Any] | None
+
     flip_on_decode = False
 
     def __init__(self, name, parent, binfile=None):
@@ -65,7 +80,7 @@ class Point(Node):
         self.stride = 0
         self.count = 0
 
-    def get_decoded(self):
+    def get_decoded(self) -> npt.NDArray[Any]:
         if self.decoded is None:
             self.decoded = decode_geometry_group(self, self.default_point_width, self.flip_on_decode)
         return self.decoded

@@ -70,10 +70,20 @@ class Brres(Clipable, Packable):
                 Brres.OPEN_FILES.pop(0).close()
 
     @staticmethod
-    def close_files() -> None:
-        for x in Brres.OPEN_FILES:
-            x.close()
+    def close_files(try_save: bool = True) -> None:
+        """Close every open file; with try_save False the open files are dropped without saving them."""
+        for x in list(Brres.OPEN_FILES):
+            x.close(try_save)
         Brres.OPEN_FILES = []
+
+    def new_mdl0(self, name: str) -> Mdl0:
+        """Return a new empty model called name in this file; add_mdl0 adds it to the file."""
+        from abmatt.brres.mdl0.mdl0 import Mdl0
+        return Mdl0(name, self)
+
+    def new_tex0(self, name: str) -> Tex0:
+        """Return a new empty texture called name in this file; paste an image in, then add_tex0 it."""
+        return Tex0(name, self)
 
     @staticmethod
     def get_brres(filename: str, create_if_not_exists: bool = False) -> Brres | None:
@@ -256,7 +266,7 @@ class Brres(Clipable, Packable):
                 return item
         return None
 
-    def get_animations(self):
+    def get_animations(self) -> list[Any]:
         return [self.unused_srt0 or [], self.unused_pat0 or [], self.chr0, self.scn0, self.shp0, self.clr0]
 
     def on_model_rename(self, old_name: str, new_name: str) -> str:
@@ -305,8 +315,9 @@ class Brres(Clipable, Packable):
                 self.add_tex0(tex_map[x], mark_modified=False)
             self.mark_modified()
 
-    def import_texture(self, image_path: str, name: str | None = None) -> Tex0 | None:
-        tex0: Tex0 | None = ImgConverter().encode(image_path, self)
+    def import_texture(self, image_path: str, name: str | None = None, tex_format: str | None = None,
+                       overwrite: bool | None = None) -> Tex0 | None:
+        tex0: Tex0 | None = ImgConverter().encode(image_path, self, tex_format=tex_format, overwrite=overwrite)
         if tex0:
             if name:
                 tex0.name = name
@@ -317,7 +328,7 @@ class Brres(Clipable, Packable):
                         check: bool = False) -> Any:
         return ImgConverter().batch_encode(paths, tex0_format, num_mips, check)
 
-    def rename_texture(self, tex0, name):
+    def rename_texture(self, tex0: Tex0, name: str) -> None:
         old_name = tex0.name
         if tex0.rename(name):
             self.texture_map.pop(old_name, None)
@@ -362,13 +373,13 @@ class Brres(Clipable, Packable):
 
     # --------------------- Animations ----------------------------------------------
 
-    def add_srt_collection(self, collection):
+    def add_srt_collection(self, collection: Any) -> Any:
         if self.unused_srt0 is None:
             self.unused_srt0 = []
         self.unused_srt0.append(collection)
         return collection
 
-    def add_pat0_collection(self, collection):
+    def add_pat0_collection(self, collection: Any) -> Any:
         if self.unused_pat0 is None:
             self.unused_pat0 = []
         self.unused_pat0.append(collection)

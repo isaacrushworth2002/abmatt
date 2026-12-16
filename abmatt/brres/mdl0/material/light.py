@@ -1,9 +1,18 @@
+from __future__ import annotations
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
+
 import json
 
 from abmatt.brres.lib.matching import splitKeyVal, validBool, parse_color, indexListItem, it_eq
 
 
 class LightChannel:
+    colorLightControl: LightChannelControl
+    alphaLightControl: LightChannelControl
+    materialColor: Sequence[float]
+    ambientColor: Sequence[float]
+
     LC_ERROR = 'Invalid Light "{}", Expected ((color|alpha)control:key:value|[material|ambient|raster]\
 (color|alpha)(enable|rgba))'
 
@@ -139,6 +148,10 @@ class LightChannel:
                 raise ValueError(self.LC_ERROR.format(key))
 
     class LightChannelControl:
+        enabled: int
+        materialSourceVertex: int
+        ambientSourceVertex: int
+
         LIGHT_SOURCE = ("register", "vertex")
         DIFFUSE_FUNCTION = ("disabled", "enabled", "clamped")
         ATTENUATION = ("specular", "spotlight")

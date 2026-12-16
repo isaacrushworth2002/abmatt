@@ -1,4 +1,10 @@
 """CLR0 BRRES SUBFILE"""
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from abmatt.brres.clr0.clr0_animation import Clr0Animation
+
 from copy import deepcopy
 
 from abmatt.brres.lib.packing.pack_clr0 import PackClr0
@@ -8,6 +14,10 @@ from abmatt.brres.subfile import SubFile, get_anim_str, set_anim_str
 
 class Clr0(SubFile):
     """ Clr0 class """
+    animations: list[Clr0Animation]
+    framecount: int
+    loop: bool
+
     MAGIC = "CLR0"
     EXT = 'clr0'
     VERSION_SECTIONCOUNT = {4: 2, 3: 1}
