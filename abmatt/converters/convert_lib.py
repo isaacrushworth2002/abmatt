@@ -48,7 +48,7 @@ class Converter(BaseConverter):
     def __init__(
         self, brres, mdl_file, flags=0, encode=True, mdl0=None, encoder=None,
         include=None, exclude=None, uv_channel=None
-    ):
+    ) -> None:
         super().__init__(brres, mdl_file)
         self.include = include
         self.exclude = exclude
