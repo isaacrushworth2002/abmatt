@@ -19,7 +19,7 @@ from abmatt.converters import influence
 
 
 class BaseConverter():
-    def __init__(self, brres, mdl_file):
+    def __init__(self, brres, mdl_file) -> None:
         if not brres:
             d, f = os.path.split(mdl_file)
             filename = os.path.join(d, os.path.splitext(f)[0] + '.brres')
